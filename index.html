@@ -1,537 +1,680 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Livro + Comentários</title>
-  <style>
-   /* Variáveis para o tema escuro (padrão) */
-:root {
-    --bg-dark: #1e1e1e; /* Darker background for chat feel */
-    --fg-dark: #ffffff;
-    --accent-dark: #5865f2; /* Azul mais forte */
-    --border-dark: #36393f; /* Darker border for chat feel */
-    --comment-bg-dark: #36393f; /* Discord dark grey for comments */
-    --comment-own-bg-dark: #4f545c; /* Slightly lighter grey for own comments */
-    --admin-bg-dark: var(--comment-bg-dark); /* AGORA IGUAL AO DO COMENTÁRIO NORMAL */
-    --input-bg-dark: #40444b;
-    --button-hover-dark: #4752c4; /* Ajuste para o hover do botão */
-    --container-bg-dark: #2f3136;
-    --reply-block-bg-dark: #40444b;
-    --reply-block-message-dark: #b9bbbe;
-    --reply-highlight-bg-dark: #4a5a6b; /* Fundo azul mais escuro para destaque de resposta (para mim) */
-    --reply-highlight-border-dark: #4a90e2; /* Borda azul mais vibrante para destaque */
-}
-
-/* Variáveis para o tema claro */
-body:not(.dark-mode) {
-    --bg: #f5f5f5; /* Fundo muito claro */
-    --fg: #333333; /* Texto escuro */
-    --accent: #007bff; /* Azul padrão do bootstrap para botões */
-    --border: #cccccc; /* Borda clara */
-    --comment-bg: #ffffff; /* Fundo branco para comentários */
-    --comment-own-bg: #e0f2f7; /* Azul bem clarinho para comentários próprios */
-    --admin-bg: var(--comment-bg); /* AGORA IGUAL AO DO COMENTÁRIO NORMAL */
-    --input-bg: #ffffff;
-    --button-hover: #0056b3; /* Hover mais escuro para botões azuis */
-    --container-bg: #ffffff; /* Fundo do container branco */
-    --reply-block-bg: #e9ecef; /* Cinza claro para bloco de resposta */
-    --reply-block-message: #666666; /* Texto cinza escuro para snippet */
-    --reply-highlight-bg: #d4edda; /* Fundo verde claro para destaque de resposta (para mim) */
-    --reply-highlight-border: #28a745; /* Borda verde para destaque */
-}
-
-/* Aplica variáveis do tema escuro por padrão ou quando a classe dark-mode está presente */
-body.dark-mode {
-    --bg: var(--bg-dark);
-    --fg: var(--fg-dark);
-    --accent: var(--accent-dark);
-    --border: var(--border-dark);
-    --comment-bg: var(--comment-bg-dark);
-    --comment-own-bg: var(--comment-own-bg-dark);
-    --admin-bg: var(--admin-bg-dark);
-    --input-bg: var(--input-bg-dark);
-    --button-hover: var(--button-hover-dark);
-    --container-bg: var(--container-bg-dark);
-    --reply-block-bg: var(--reply-block-bg-dark);
-    --reply-block-message: var(--reply-block-message-dark);
-    --reply-highlight-bg: var(--reply-highlight-bg-dark);
-    --reply-highlight-border: var(--reply-highlight-border-dark);
-}
-
-* { box-sizing: border-box; }
-body {
-    font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* Discord font stack */
-    background: var(--bg);
-    color: var(--fg);
-    padding: 20px;
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    transition: background-color 0.3s ease, color 0.3s ease; /* Transição suave para tema */
-    /* Garante espaço no final da tela em celulares */
-
-    
-  
-    
-
-    
-}
-.container {
-    max-width: 700px; /* Slightly wider for chat layout */
-    width: 100%;
-    margin: auto;
-    background: var(--container-bg);
-    padding: 30px;
-    border-radius: 8px; /* Slightly less rounded */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    
-  
-}
-    
-h2 {
-    text-align: center;
-    color: var(--fg);
-    margin-bottom: 20px;
-}
-.comment-message h1,
-.comment-message h2,
-.comment-message h3,
-.comment-message h4,
-.comment-message h5,
-.comment-message h6 {
-    text-align: left;
-    margin-top: 10px;
-    margin-bottom: 8px;
-}
-#user-info-section {
-    text-align: center;
-}
-#user-controls {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;
-    flex-wrap: wrap; /* Allow wrapping on smaller screens */
-    justify-content: center; /* Centraliza os botões */
-}
-#comment-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 10px; /* Less margin */
-}
-#comment-form input,
-#comment-form textarea {
-    padding: 12px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    color: var(--fg);
-    border-radius: 5px;
-    resize: vertical; /* Allow vertical resize for textarea */
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-button {
-    padding: 10px 15px; /* More balanced padding */
-    background: var(--accent);
-    border: none;
-    color: white;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: background-color 0.2s ease;
-    white-space: nowrap; /* Evita quebra de linha do texto do botão */
-}
-button:hover {
-    background-color: var(--button-hover);
-}
-#comments {
-    margin-top: 20px;
-    display: flex;
-    flex-direction: column-reverse; /* Newest comments at the bottom (like chat) */
-    gap: 15px; /* Spacing between chat messages */
-}
-.comment {
-    background: var(--comment-bg);
-    border: none; /* No border for chat look */
-    padding: 12px 15px;
-    border-radius: 8px; /* Rounded message bubbles */
-    word-wrap: break-word; /* Ensure long words wrap */
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-.comment.own {
-    background: var(--comment-own-bg);
-}
-/* A classe .comment.admin não tem mais uma cor de background específica,
-   herda de .comment ou .comment.own se for um comentário próprio do admin. */
-.comment-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 5px;
-}
-.comment-author {
-    font-weight: bold;
-    color: var(--accent); /* Author name in accent color */
-}
-.comment.admin .comment-author {
-    /* ESTILO PARA O NOME DO ADMIN NO TEMA ESCURO */
-    color: #00bcd4; /* Azul ciano */
-    text-shadow: 0 0 5px rgba(0, 188, 212, 0.5); /* Sombra para o ciano */
-}
-/* Estilo específico para o nome do admin no tema claro, se desejar diferente do tema escuro */
-body:not(.dark-mode) .comment.admin .comment-author {
-    color: #0097a7; /* Um azul ciano um pouco mais escuro para o tema claro */
-    text-shadow: none; /* Sem brilho no tema claro */
-    font-weight: bold; /* Manter negrito */
-}
-
-/* NOVO: Estilo para a imagem do admin */
-.admin-icon {
-    width:30px;/* Largura da imagem */
-    height: 30px;/* Altura da imagem */
-    margin-right: 4px; /* Espaçamento entre o ícone e o nome */
-    border-radius: 3px; /* Bordas levemente arredondadas se for uma imagem quadrada */
-}
-
-
-.comment-timestamp {
-    font-size: 0.8em;
-    color: #b9bbbe; /* Um cinza mais claro para a data e hora */
-}
-body:not(.dark-mode) .comment-timestamp {
-    color: #6c757d; /* Mais escuro para tema claro */
-}
-.comment.admin .comment-timestamp {
-    color: #e0e0ff; /* Azul bem claro para a data e hora dos comentários do Admin (tema escuro) */
-}
-body:not(.dark-mode) .comment.admin .comment-timestamp {
-    color: #a0a0ff; /* Mais escuro para tema claro */
-}
-.comment-message {
-    margin-top: 5px;
-    white-space: pre-wrap; /* Preserve whitespace and line breaks */
-}
-.comment-actions {
-    margin-top: 8px;
-    display: flex;
-    gap: 8px; /* Spacing between action buttons */
-}
-.comment-actions button {
-    padding: 6px 10px; /* Smaller padding for action buttons */
-    font-size: 0.85em;
-    /* Remover flex-grow e min-width daqui para que só se apliquem nas media queries */
-}
-.admin-buttons {
-    margin-left: auto; /* Push admin buttons to the right */
-    display: flex;
-    gap: 8px;
-}
-.admin-buttons button {
-    background-color: #f04747; /* Red for delete/ban */
-    /* Remover flex-grow e min-width daqui para que só se apliquem nas media queries */
-}
-.admin-buttons button:hover {
-    background-color: #cc3a3a;
-}
-
-/* Custom Modal/Alert Styling */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    display: none; /* Hidden by default */
-}
-.modal-content {
-    background: var(--container-bg); /* Usa a cor de fundo do container para o modal */
-    padding: 30px;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-    max-width: 450px;
-    width: 90%;
-    text-align: center;
-    color: var(--fg);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-.modal-content input, .modal-content textarea {
-    padding: 10px;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    color: var(--fg);
-    border-radius: 5px;
-    width: 100%;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-.modal-content .modal-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    flex-wrap: wrap; /* Permite que os botões do modal quebrem linha */
-}
-.modal-content .modal-buttons button {
-    flex: 1;
-    padding: 10px;
-    min-width: 120px; /* Garante que os botões do modal tenham um tamanho mínimo */
-}
-.modal-content .modal-buttons .cancel-btn {
-    background-color: #72767d;
-}
-.modal-content .modal-buttons .cancel-btn:hover {
-    background-color: #5d6067;
-}
-
-#alert-box {
-    display: none;
-    background: #43b581; /* Discord green for success */
-    color: #fff;
-    border: none;
-    padding: 10px;
-    border-radius: 5px;
-    text-align: center;
-    font-weight: bold;
-    margin-bottom: 15px; /* Spacing below alert */
-}
-.error-alert {
-    background: #f04747 !important; /* Discord red for errors */
-}
-
-/* --- Reply Box Styling (for composing a reply) --- */
-#reply-box {
-    background-color: var(--comment-bg);
-    border-radius: 5px;
-    padding: 8px 12px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.9em;
-    color: #b9bbbe;
-    border-left: 3px solid var(--accent); /* Indicate it's a reply context */
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-body:not(.dark-mode) #reply-box {
-    color: #6c757d;
-}
-#reply-box .reply-message {
-    flex-grow: 1;
-    margin-right: 10px; /* Adiciona espaço entre a mensagem de resposta e o botão X */
-}
-#reply-box .cancel-reply-btn {
-    background: none;
-    border: none;
-    color: #f04747; /* Red X */
-    font-size: 1.2em;
-    cursor: pointer;
-    padding: 0 5px;
-    flex-shrink: 0; /* Impede que o botão X encolha */
-}
-#reply-box .cancel-reply-btn:hover {
-    color: #cc3a3a;
-}
-/* --- Styles for displaying a sent reply (quote block) --- */
-.comment-reply-block {
-    background-color: var(--reply-block-bg); /* Usar variável de tema */
-    border-left: 4px solid var(--accent);
-    padding: 8px 12px;
-    border-radius: 5px;
-    margin-bottom: 10px; /* Space between quote and current message */
-    font-size: 0.9em;
-    color: var(--fg);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    max-width: 100%; /* Ensure it fits within parent */
-    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-}
-.comment-reply-block .reply-block-author {
-    font-weight: bold;
-    color: var(--accent); /* Same accent color for author */
-}
-.comment-reply-block .reply-block-message {
-    font-style: italic;
-    color: var(--reply-block-message); /* Usar variável de tema */
-    overflow: hidden;
-    white-space: nowrap; /* Keep snippet on one line */
-    text-overflow: ellipsis; /* Add ellipsis if text is too long */
-}
-.comment-reply-block.comment-reply-deleted {
-    background-color: #5d6067; /* Different color for deleted reply */
-    border-left-color: #f04747; /* Red border for deleted */
-    color: #f04747; /* Text color for deleted message */
-}
-body:not(.dark-mode) .comment-reply-block.comment-reply-deleted {
-    background-color: #f8d7da; /* Mais claro para deleted no tema claro */
-    color: #dc3545;
-}
-.comment-reply-block.comment-reply-deleted .reply-block-message {
-    font-style: normal; /* No italics for deleted message text */
-    color: #f04747;
-}
-body:not(.dark-mode) .comment-reply-block.comment-reply-deleted .reply-block-message {
-    color: #dc3545;
-}
-
-
-/* ESTILO PARA QUEM RECEBEU A RESPOSTA (o background muda APENAS para ele) */
-.comment.is-reply-to-me {
-    background-color: var(--reply-highlight-bg);
-    border-left: 5px solid var(--reply-highlight-border);
-    padding-left: 15px;
-}
-
-/* Estilo para elementos markdown */
-.comment-message strong {
-    font-weight: bold;
-    color: var(--fg); /* Adapta-se ao tema */
-}
-.comment-message em {
-    font-style: italic;
-    color: var(--reply-block-message); /* Adapta-se ao tema, mais discreto */
-}
-.comment-message u {
-    text-decoration: underline;
-    color: var(--reply-block-message); /* Adapta-se ao tema, mais discreto */
-}
-.comment-message code {
-    font-family: "Consolas", monospace;
-    background-color: var(--border); /* Adapta-se ao tema */
-    color: var(--fg); /* Adapta-se ao tema */
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 0.9em;
-}
-
-/* Media query para telas menores que 600px */
-@media (max-width: 600px) {
-    .container {
-        padding: 20px;
-    }
-    #user-controls {
-        flex-direction: column; /* Empilha os botões de controle do usuário */
-        align-items: stretch; /* Estica os botões para a largura total */
-    }
-    #user-controls button,
-    #user-controls select {
-        width: 100%; /* Faz com que os botões ocupem a largura total */
-        margin-bottom: 5px; /* Adiciona um pequeno espaçamento entre eles */
-    }
-    .modal-content .modal-buttons button {
-        min-width: auto; /* Remove o min-width para permitir que se ajustem melhor */
-    }
-}
-
-/* Media query para telas menores que 400px (ainda mais estreitas) */
-@media (max-width: 430px) {
-    body {
-        padding: 10px; /* Reduz o padding do body em telas muito pequenas */
-    }
-    .container {
-        padding: 15px; /* Reduz ainda mais o padding do container */
-    }
-    .comment {
-        padding: 10px 12px; /* Reduz o padding dos comentários */
-    }
-    
-    /* Regras para os botões de ação e admin SÓ se aplicam abaixo de 400px */
-    .comment-actions {
-        flex-direction: column; /* Empilha os botões de ação do comentário */
-        align-items: stretch; /* Estica os botões */
-        flex-wrap: wrap; /* Permite que os botões quebrem para a próxima linha */
-    }
-    .comment-actions button {
-        width: 100%; /* Faz com que os botões de ação ocupem a largura total */
-        margin-bottom: 5px; /* Adiciona um pequeno espaçamento entre eles */
-        font-size: 0.8em; /* Diminui a fonte dos botões de ação */
-        padding: 8px; /* Ajusta o padding */
-        flex-grow: 1; /* Permite que os botões cresçam para preencher o espaço disponível */
-        min-width: fit-content; /* Garante que o texto não seja cortado */
-    }
-    .admin-buttons {
-        flex-direction: column; /* Empilha os botões de admin */
-        align-items: stretch; /* Estica os botões de admin */
-        flex-wrap: wrap; /* Permite que os botões do admin quebrem linha */
-        margin-left: 0; /* Remove o auto-margin para empilhar */
-    }
-    .admin-buttons button {
-        width: 100%; /* Faz com que os botões de admin ocupem a largura total */
-        margin-bottom: 5px; /* Adiciona um pequeno espaçamento entre eles */
-        font-size: 0.8em; /* Diminui a fonte dos botões de ação */
-        padding: 8px; /* Ajusta o padding */
-        flex-grow: 1; /* Deixa os botões de admin crescerem */
-        min-width: fit-content; /* Garante que o texto não seja cortado */
-    }
-}
-
-    html, body {
-    height: auto;
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding-bottom: 40px; /* espaço visível no final da rolagem */
-    overflow-y: auto;
-    }
-
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem é você?</title>
+    <meta name="theme-color" content="#ffffff">
+    <script>
+    /* Aplica tema e fonte salvos antes de desenhar a página (evita o flash branco) */
+    (function () {
+        try {
+            var r = document.documentElement;
+            var t = localStorage.getItem('theme');
+            if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+            r.setAttribute('data-theme', t);
+            var f = localStorage.getItem('fontFamily');
+            if (f && f !== 'serif') r.setAttribute('data-font', f);
+        } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+    </script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <div id="alert-box"></div>
-    <h2>Comentários</h2>
-    <div id="user-info-section">
-      <p id="user-info"></p>
-      <p id="user-count"></p>
-    </div>
-    <div id="user-controls">
-      <button id="login-btn">Registrar</button>
-      <button id="logout-btn" style="display:none;">Sair</button>
-      <button id="delete-account" style="display:none;">Apagar minha conta</button>
-      <button id="theme-toggle" class="theme-toggle-btn">Mudar Tema</button>
+    
+    <!-- Comentários -->
+    <button id="comments-toggle" aria-label="Abrir comentários" aria-expanded="false" aria-controls="comments-panel">💬</button>
+    <div id="comments-backdrop"></div>
+
+    <div id="comments-panel" role="dialog" aria-label="Comentários do livro" aria-hidden="true" inert>
+        <div class="comments-top">
+            <a class="comments-newtab" href="https://livro-comentarios.netlify.app/" target="_blank" rel="noopener">Abrir em nova aba ↗</a>
+            <button id="close-comments" aria-label="Fechar comentários">✖</button>
+        </div>
+
+        <div id="comments-fallback">
+            <p>⚠️ Os comentários não carregaram ou o login foi bloqueado pelo navegador.</p>
+            <a href="https://livro-comentarios.netlify.app/" target="_blank" rel="noopener">Abrir comentários em nova aba</a>
+        </div>
+
+        <p id="comments-loading">Carregando comentários…</p>
+
+        <iframe
+            id="comments-iframe"
+            title="Comentários do Livro"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        ></iframe>
     </div>
 
-    <form id="comment-form">
-      <input type="text" id="name" placeholder="Seu nome (só se não estiver logado)" style="display:none;" autocomplete="off" />
-      <div id="reply-box" style="display:none;">
-          <span class="reply-message"></span>
-          <button type="button" class="cancel-reply-btn">X</button>
-      </div>
-      <textarea id="message" placeholder="Seu comentário" required rows="3" autocomplete="off"></textarea>
-      <ul id="mention-suggestions"></ul>
-      
-      <button type="submit">Enviar</button>
-    </form>
-    <div id="comments"></div>
-  </div>
-
-  <div id="custom-modal" class="modal-overlay">
-    <div class="modal-content">
-      <p id="modal-message"></p>
-      <input type="text" id="modal-input" style="display:none;" />
-      <textarea id="modal-textarea" style="display:none;"></textarea>
-      <div class="modal-buttons">
-        <button id="modal-confirm-btn">Confirmar</button>
-        <button id="modal-cancel-btn" class="cancel-btn" style="display:none;">Cancelar</button>
-      </div>
+    <!-- Aviso "Continuar de onde parou" -->
+    <div id="resume-toast" hidden>
+        <span id="resume-label"></span>
+        <button id="resume-go" type="button">Continuar</button>
+        <button id="resume-dismiss" type="button" aria-label="Fechar">✕</button>
     </div>
-  </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="script.js"></script>
+    <div id="progress-bar-container"><div id="progress-bar"></div></div>
+
+    <header>
+        <div class="controls">
+            <button id="theme-toggle" aria-label="Alternar tema">
+                <svg class="theme-icon" data-theme="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <svg class="theme-icon" data-theme="sepia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <svg class="theme-icon" data-theme="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+            <button id="font-size-decrease" aria-label="Diminuir tamanho da fonte">A-</button>
+            <button id="font-size-increase" aria-label="Aumentar tamanho da fonte">A+</button>
+            <select id="font-select" aria-label="Tipo de fonte">
+                <option value="serif">Serifada (Padrão)</option>
+                <option value="sans">Sem Serifas</option>
+                <option value="mono">Monoespaçada</option>
+            </select>
+        </div>
+        <nav id="table-of-contents">
+            <button id="toc-toggle" aria-label="Alternar Sumário">Sumário</button>
+            <ul id="toc-list" class="hidden">
+                </ul>
+        </nav>
+    </header>
+
+    <div class="book-container">
+        <div class="cover" id="book-cover">
+            <h1 class="book-title">Quem é você?</h1>
+             <picture>
+                <source srcset="capa.webp" type="image/webp">
+                <img src="capa.jpg" alt="Capa do livro Quem é você?" class="book-cover-image">
+             </picture>
+             
+            
+        </div>
+        
+      <div class="chapter-content">
+
+  <h1 id="chapter1" class="chapter-title">Capítulo 1 — Quem é você?</h1>
+  <p>Você não está perdido.</p>
+  <p>Desde o início das nossas vidas, escondemos quem somos. Primeiro, temos a experiência; depois, a compreensão do que foi experimentado; posteriormente, a repressão daquilo que percebemos como ameaça.</p>
+  <p>Muitas vezes, por diversas questões sociais, passamos a entender que uma parte de nós mesmos, quando revelada de forma crua, é sinônimo de insegurança.</p>
+  <p>Você sabe muito bem disso.</p>
+  <p>Não temos medo somente daquilo que não conhecemos, mas também daquilo que conhecemos perfeitamente. Pois você pode vê-lo de forma transparente, e ele pode ver exatamente quem você é.</p>
+  <p>A vergonha de ser quem realmente somos diante dos outros — os cegos que não querem ver, muito menos serem vistos.</p>
+  <p>Você está numa alucinação controlada, tentando hipnotizar aquele que está ao seu lado. Você sabe quem é, mas tenta criar a dúvida em quem tenta te enxergar, porque a rejeição do conteúdo original supostamente indica solidão, e solidão, para você, indica insegurança.</p>
+  <p>Hoje, acredito que o problema talvez nem seja mais somente o medo, mas o fato de sermos obcecados por enganar e sermos enganados; pela possibilidade improvável, pela imaginação ilusória, pelo realmente impossível.</p>
+  <p>O problema é que chega um ponto em que nós realmente deixamos de ser o objeto original e passamos a ser uma imitação barata do comum e do previsível.</p>
+  <p>Você perdeu exatamente aquilo que todos anseiam:</p>
+  <p>o novo.</p>
+  <blockquote>
+    <p>"Vergonha é o medo de desconexão — a crença de que algo em mim me torna indigno de ser amado."<br>— Brené Brown, <em>A Coragem de Ser Imperfeito</em></p>
+  </blockquote>
+
+  <hr>
+
+  <h1 id="chapter2" class="chapter-title">Capítulo 2 — Projete, Faça e Seja (PFS)</h1>
+  <p>Se tem uma coisa que aprendi com o tempo, é que a dor é uma das maiores ferramentas da coerência. Os "nãos" que recebemos, a raiva que sentimos quando crianças, a tristeza... Algumas dessas coisas são como traumas, feridas aquilo que pode alterar como a estrutura se sustenta.</p>
+  <p>Quando se está no chão, a coisa que mais se busca é voltar para cima, se pôr de pé novamente. Alguns aprendem a voar nesse processo.</p>
+  <p>Você já se perguntou como isso funciona? Quando você está explodindo por dentro — seja de raiva ou até de paixão. Isso me fez pensar frequentemente: pelo que eu morreria? Algumas pessoas entregam sua alma ao acaso, acreditando que é ele quem os guia. Por que será que tivemos tantas cicatrizes quando éramos crianças? Estávamos criando um grande espelho, e nele não há diferença do que está acima nem do que está abaixo. Para onde olhar, verá a si mesmo.</p>
+  <p>Algumas pessoas buscam isso todos os dias, pois acreditam que sentir e entender é a forma mais pura de existência. Eu também acredito, pois aprendi a dosar.</p>
+  <p>Dependendo de quem você é, quanto mais você sabe, mais se decepciona — justamente porque muitas verdades "amargas" destroem as "doces" mentiras em que sua vida estava acomodada.</p>
+  <p>Isso não é fracasso. Significa apenas que você não foi coerente consigo mesmo, está desalinhado com o seu reflexo. Portanto, projete, faça e seja (PFS)</p>
+  <p>Seja a coerência perfeita do seu reflexo. Você não atrai quem você quer, você atrai o que você é.</p>
+  <blockquote>
+    <p>"Aquilo que acontece conosco modifica nossa estrutura, mas aquilo que fazemos com essa estrutura determina quem nos tornamos."<br>— zYn</p>
+  </blockquote>
+
+  <hr>
+
+  <h1 id="chapter3" class="chapter-title">Capítulo 3 — Sentir e fazer, fazer e sentir.</h1>
+  <p>Ao longo da minha vida, vivi muitas frustrações e me iludi com histórias fantasiosas na minha cabeça.</p>
+  <p>O problema não é você ter ficado obcecado em algum momento da sua vida por alguma coisa, pois isso é um estado. O problema é quando você se torna obcecado. Tudo vai depender de quanta energia você irá deslocar para aquele pensamento ou prática.</p>
+  <p>Você precisa ser um pouco mais louco, no sentido de: "eu quero muito, portanto não faço". Isso pode ser até algo feito de forma aleatória, para que você comece a brincar com a vida mesmo. O estado de brincadeira te tira do hiperfoco daquilo que não te pertence e, muitas das vezes, nem é o que você procura de fato. Se você quer se sentir no domínio de algo, aprenda a dar nome a isso primeiro. Não se banhe daquilo que não limpa o teu templo.</p>
+  <p>Crianças não brincam com um graveto porque é algo que elas podem dizer que têm posse. Elas brincam porque, no mundo delas, aquele graveto pode se tornar uma espada e, logo, voltar a ser apenas um graveto novamente.</p>
+  <p>Pense bem nisso: se quer muito sentir algo, experimente sentir o contrário primeiro. Existem coisas na vida que não são tão intuitivas de primeira vista. Se você quer parecer alguém confiável, performar na frente de alguém é uma das piores coisas que você pode fazer para se conectar. Se você tenta parecer perfeito demais, você já saiu do âmbito daquilo que é comum para uma pessoa que não está tentando te provar nada. Ela tem seus erros, defeitos, suas vulnerabilidades estão visíveis. Ela não está escondendo algo para tentar parecer digna de possuir alguma coisa.</p>
+  <p>Não faça só porque sentiu, não supra só pela curiosidade de como é. Faça coisas que não te darão retorno imediato algum, e saiba que, neste momento aí, é que você estará vivendo o que chamamos de vida.</p>
+
+  <hr>
+
+  <h2>Más paixões</h2>
+  <p>A paixão, por exemplo, é intensa no começo, mas extremamente passageira. Muitas pessoas confundem isso com amor. Mas, quando a paixão vai embora, o que sobra?</p>
+  <p>Notei que, quando nos sentimos sozinhos ou sem direção — como se a vida tivesse perdido o sabor ou o propósito — buscamos preencher esse vazio com o que for mais acessível: prazeres rápidos, distrações, vícios emocionais. Isso até te supre... por um tempo.</p>
+  <p>Só que há um problema: essas coisas não deixam raiz. Não há recompensa duradoura, só alívio momentâneo. Mesmo que alguém tivesse prazer ilimitado por tempo ilimitado, continua sendo algo sem propósito. É apenas reflexo do instinto — não uma construção. É movimento sem direção.</p>
+
+  <h2>O sentir não pode ser sua bússola</h2>
+  <p>Percebi também que o que você sente não pode ser seu guia. Sentimentos são reações, respostas a algo externo — não podem ser seu centro de comando.</p>
+  <p>A decisão é uma escolha consciente, não um impulso cego.</p>
+  <p>Sua bússola precisa ser feita de escolhas conscientes. Vontade sem razão é impulso. Impulso sem clareza é só desperdício.</p>
+  <p>Viajar só porque “sentiu” vontade pode parecer liberdade — mas, muitas vezes, é apenas fuga. A tentativa de viver algo que parece bonito na cabeça, mas vazio no fim.</p>
+  <p>E quando isso machuca — como o fim de um relacionamento — a dor não é só pela ausência do outro. É pela ausência da ilusão em que sua vida estava baseada.</p>
+  <blockquote>
+    <p>“Não somos responsáveis pelas emoções, mas sim pelo que fazemos com elas.”<br>— Viktor E. Frankl</p>
+  </blockquote>
+
+  <h2>Amor é decisão, não impulso</h2>
+  <p>O amor verdadeiro não nasce do que se sente, mas do que se escolhe.</p>
+  <p>O amor verdadeiro não age pelo retorno — ele age pelo que acredita valer a pena, portanto pelo que se escolhe. Ele <strong>supera</strong> a natureza humana.</p>
+  <p>Assim como alguém escolhe continuar algo que, mesmo não sendo <strong>lucrativo</strong> materialmente para si próprio, ainda vale a pena — ou até escolhe ser prejudicado no lugar do outro, mesmo sem receber nada em troca — o amor é escolher perder e ainda assim sair ganhando, pois a compreensão do próprio ato é maior e mais valiosa do que a própria perda.</p>
+  <p>Se você ama, você persiste. Se só “gostava” por causa do que recebia, vai desistir assim que parar de receber.</p>
+
+  <h2>Sentido acima de sensação</h2>
+  <p>A mensagem é simples:</p>
+  <p><strong>Não se entregue ao que não compreende, compreenda o que tem se entregado.</strong></p>
+  <p><strong>Não viva procurando uma sensação, viva procurando um sentido.</strong></p>
+  <p>Só nas escolhas conscientes há aprendizado, crescimento e legado.</p>
+
+  <hr>
+
+  <h1 id="chapter4" class="chapter-title">Capítulo 4 – Ilusões confortáveis, fins destrutivos</h1>
+  <p>Adoramos o novo: uma música diferente, um rosto diferente, uma emoção diferente.</p>
+  <p>Um parceiro novo, por exemplo, parece ser o ânimo que faltava na vida. Ter algo que queríamos parece ser sinônimo de felicidade mesmo — até querermos algo melhor ou mais novo. No fim, sempre estamos buscando algo novo.</p>
+  <p><strong>Quem busca prazer em ter, e não em construir, está morto</strong>, preso no ciclo da auto-satisfação constante.</p>
+  <p>Nosso corpo insiste em dizer que precisamos de mais: outro carro, outro rosto, outra sensação.</p>
+  <p>Mas, no fim, a sensação de insuficiência sempre volta.</p>
+  <p>É aí que entra o autoconhecimento — entender o porquê do que se sente e quem é você no meio disso tudo.</p>
+  <p>A graça da vida não está na novidade — mas no <strong>propósito</strong>. E se você não tem isso, se entrega a qualquer coisa.</p>
+  <p>Se a sua vida não precisa de sentido, o que dirão suas ações?</p>
+  <p>O propósito não está em experimentar tudo. Está em saber o que vale a pena viver.</p>
+  <p>Dedicar-se a algo é construir um tipo de prazer que não te prende, mas te impulsiona.</p>
+  <p>Já estive dos dois lados. E por mais doce que algo pareça no início, não vale a pena viver por aquilo que termina sem deixar raízes.</p>
+  <p>Nada vale mais a pena do que se tornar a melhor versão de si mesmo para si mesmo e para aquilo que acredita. O que vem depois disso é consequência.</p>
+  <blockquote>
+    <p>“Não se contente com algo que seja bom demais para passar, mas medíocre demais para permanecer.”<br>— C.S. Lewis</p>
+  </blockquote>
+  <p>E no final da vida, se alguém te perguntar:</p>
+  <p><strong>"Quem é você?"</strong></p>
+  <p>Você terá orgulho da sua resposta.</p>
+
+  <hr>
+
+  <h1 id="chapter5" class="chapter-title">Capítulo 5 — O que é felicidade?</h1>
+  <p>Você já se fez essa pergunta?</p>
+  <p>Nem todo mundo questiona o que acredita ser bom. A maioria só questiona o que incomoda.</p>
+  <p>Mas talvez essa seja uma das perguntas mais importantes:</p>
+  <p><strong>Por que você quer ser feliz?</strong><br><strong>E mais: você sabe mesmo o que é felicidade?</strong></p>
+  <p>Vivemos em um tempo onde é comum ouvir:</p>
+  <blockquote>
+    <p>“Só quero ser feliz.”</p>
+  </blockquote>
+  <p>Mas se você não sabe o que é, ou por que quer isso... sua busca pode se tornar sem direção.</p>
+
+  <h2>A ilusão da felicidade como conquista</h2>
+  <p>Muitos acham que felicidade é ter o que se deseja. Mas só percebem a ilusão disso quando finalmente têm tudo — e mesmo assim, não estão felizes.</p>
+  <blockquote>
+    <p>“Cuidado com o que você deseja, porque você pode conseguir.”<br>— Oscar Wilde</p>
+  </blockquote>
+  <p>A sociedade confundiu o prazer, o ter, o conseguir e o ser com a felicidade. Mídias, redes, músicas — tudo prega que ser feliz é ter o que quiser.</p>
+  <p>Mas isso só aprisiona na necessidade de sempre “ter mais”.</p>
+
+  <h2>Felicidade não é satisfação</h2>
+  <p>Felicidade não é prazer.<br>
+  Não é viver se satisfazendo a cada momento.</p>
+  <p>Se fosse, não estaríamos sempre insatisfeitos, pelo fato de que o que realmente nos satisfaz é ver que <strong>valeu a pena</strong>.</p>
+  <blockquote>
+    <p>“A felicidade não depende do que você tem ou de quem você é.<br>
+    Ela depende unicamente do que você pensa.”<br>— Dale Carnegie</p>
+  </blockquote>
+
+  <h2>Por que você quer ser feliz?</h2>
+  <p>Muita gente busca “felicidade” — mas o que realmente quer são sensações.</p>
+  <p>Ganhar algo pronto nunca tem o mesmo peso de construir.</p>
+  <blockquote>
+    <p>“O que chamam de busca da felicidade é a raiz da própria tristeza.”<br>— zYn</p>
+  </blockquote>
+  <p>Porque, enquanto você acredita que precisa <strong>alcançar</strong> a felicidade, vive frustrado por ainda não tê-la.</p>
+
+  <hr>
+
+  <h3 id="conclusion">Conclusão — A felicidade não se alcança. Se percebe.</h3>
+  <p>Felicidade não é uma linha de chegada.<br>
+  Não é algo fora de você.</p>
+  <p>Ela está na forma como você vê o mundo.<br>
+  Na aceitação do que está presente — mesmo quando imperfeito.</p>
+  <blockquote>
+    <p>“A felicidade da sua vida depende da qualidade dos seus pensamentos.”<br>— Marco Aurélio</p>
+  </blockquote>
+
+  <hr>
+
+  <h1 id="chapter6" class="chapter-title">Capítulo 6 – Seus hábitos moldam sua mente</h1>
+  <p>Sim, o que você pratica acaba se tornando quem você é. Por quê?</p>
+  <p>Porque tudo aquilo que você repete também se acostuma, e isso influencia aos poucos seu modo de pensar e sua forma de ver o mundo.</p>
+  <p>Você está treinando sua mente o tempo todo, quer perceba ou não. Cada pensamento alimentado, cada decisão, cada atitude que se torna rotina — tudo isso transforma a estrutura da sua mente.</p>
+  <p>Aquilo que você faz com frequência deixa de ser apenas um comportamento: passa a ser parte de você.</p>
+  <p>Isso nos leva a uma conclusão importante: no fim das contas, o que mais influencia quem você se torna não é o que sente, nem o que aprendeu, mas o que faz com isso.</p>
+  <blockquote>
+    <p>“Somos o que repetidamente fazemos. A excelência, portanto, não é um ato, mas um hábito.”<br>— Aristóteles</p>
+  </blockquote>
+
+  <h2>Distrações...</h2>
+  <p>Fugir da consciência é uma tarefa difícil. Quanto mais tempo você passa dentro da sua mente, mais você pensa.</p>
+  <p>E o que alivia ou apaga isso temporariamente?</p>
+  <p>As ações. Os hábitos. Sejam eles bons ou ruins.</p>
+  <p>No meu caso, foram as distrações. Coisas que pareciam inofensivas — ou até “boas” — mas que, na minha compreensão atual, não levavam a lugar nenhum.</p>
+  <p>Quando essas coisas que te davam algum tipo de direção (ainda que ilusória) desaparecem, a vida perde o rumo.</p>
+  <p>Primeiro, porque quem passou tempo demais fugindo da própria consciência não consegue simplesmente parar de uma hora para outra.</p>
+  <p>Segundo, porque, se não houve propósito, também não houve conquista. Portanto, por mais que você parecesse estar “caminhando”, no fim, nem saiu do lugar.</p>
+  <p>E é aí que, quando você percebe isso, tem a chance de sair do ciclo.</p>
+
+  <h2>Você realmente sabe o que quer? Mas... e o que você precisa?</h2>
+  <p>Você não pode ser feliz o tempo todo — e não vai ser.</p>
+  <p>Justamente porque precisa entender o que é verdadeiramente tristeza para reconhecer o que é verdadeiramente felicidade. E isso se dá para qualquer outra coisa na vida.</p>
+  <p>Quando você não sabe o que é dor ou vazio, mesmo as melhores experiências perdem o valor.</p>
+  <p>O bom deixa de ser bom o suficiente. E é aí que surgem os vícios: a busca constante por algo que te faça sentir “vivo”, mesmo que não te leve a lugar nenhum.</p>
+
+  <hr>
+
+  <h1 id="chapter7" class="chapter-title">Capítulo 7 — Vazio não é solidão, é espaço para coisas novas</h1>
+  <p>O que é esse vazio?<br>
+  Essa angústia que parece vir de um passado distante — ou até de algo que nunca tivemos.<br>
+  É como um estado inalcançável da existência.</p>
+  <p>Sim, é confuso.<br>
+  É como abrir o coração pela primeira vez:<br>
+  de repente, nada parece dar tão errado —<br>
+  e até o que dá errado se torna irrelevante.</p>
+  <p>Você está acima dos problemas, se sente enfim preenchido por algo que parece eterno e infinito.</p>
+  <p>Nesses momentos, todo julgamento perde a razão.<br>
+  A raiva, o ódio… tudo se dissolve.</p>
+  <p>A perda dessas coisas, pessoas ou sensações parece ser terrível, quase destruidora.<br>
+  Mas essa ausência não é apenas perda: é abertura.<br>
+  É espaço para o novo.</p>
+  <p>Talvez o novo não te preencha da mesma forma que o antigo.<br>
+  Talvez não traga a mesma intensidade.<br>
+  Mas pode fazer tanto sentido quanto qualquer outra coisa que você já tenha vivido.</p>
+  <p>Você vai perder bons amigos, conhecidos, parceiros.<br>
+  Vai se lembrar de como poderia ter sido e vai se perguntar:</p>
+  <blockquote>
+    <p>“E se…?”</p>
+  </blockquote>
+  <p>Mas o “e se” é uma prisão.</p>
+  <p>De fora, alguém talvez já soubesse como aquela história terminaria —<br>
+  não porque tem mais experiência,<br>
+  mas porque olhava com a razão e não com o peso dos seus sentimentos.</p>
+  <p>Encare a perda como algo real,<br>
+  mas não como algo imensurável.</p>
+  <p>O tempo transforma montanhas em migalhas.<br>
+  Isso é tão natural quanto inevitável.</p>
+  <p>Acredite: tudo isso mudará muitas coisas em você — talvez para algo melhor, talvez para algo pior.<br>
+  Tudo dependerá da forma como você vê o mundo e encara seus problemas.</p>
+  <blockquote>
+    <p>"No fim você nunca perdeu nada, apenas se tornou algo novo."<br>— zYn</p>
+  </blockquote>
+
+  <hr>
+
+    <h1 id="chapter8" class="chapter-title em-reformulacao">Capítulo 8 — Deus realmente existe?</h1>
+
+<div class="chapter-notice" role="status">
+  <p class="chapter-notice-label">Em desenvolvimento</p>
+  <p>Este capítulo está sendo reformulado e, por enquanto, não está disponível para leitura.</p>
+  <p>Algumas ideias merecem ser repensadas com mais cuidado antes de serem compartilhadas.</p>
+  <p class="chapter-notice-sign">— zYn</p>
+</div>
+<hr>
+
+<h1 id="chapter9" class="chapter-title"><strong>Capítulo 9 — O que é o amor?</strong></h1>
+
+<p>Se buscarmos o amor na física, na química ou em qualquer outro domínio material, ele sempre se mostrará incompleto. Nesse nível, pode ser descrito como um conjunto de processos químicos e fisiológicos que explicam reações associadas à paixão, mas que não explicam <strong>o que o amor é</strong>.</p>
+
+<p>Essa descrição é válida para o entendimento da natureza humana, mas, em minha concepção, o amor não está contido nela.</p>
+
+<p>Se existisse um gene cuja função fosse produzir o amor tal como o vivenciamos — um amor capaz de aceitar perdas reais sem garantia de retorno — esse gene não poderia ser o fundamento último do fenômeno, pois a seleção natural opera em favor da preservação, não da renúncia consciente.</p>
+
+<p>Um mecanismo orientado exclusivamente pela sobrevivência não pode explicar aquilo que a transcende. Aquilo que transcende o natural não pertence à ordem do material, mas à do espiritual; logo, o amor não se origina de nós enquanto natureza, mas do espírito que se expressa por meio dela.</p>
+
+<blockquote>
+  <p>“Eu sei que estou movendo meu braço; portanto, não é nele que reside a minha consciência. O fato de eu controlá-lo conscientemente revela que a consciência não se reduz ao braço, mas se expressa por meio dele. A consciência precede o ato.”<br>
+  — zYn</p>
+</blockquote>
+
+<p>Da mesma forma, a estrada não cria o viajante. A estrada não é o viajante. Mas, sem estrada, não há percurso.</p>
+
+<p>Ainda assim, pergunta-se: <strong>o que é o amor?</strong></p>
+
+<p>O amor é uma compreensão que pode — e deve — ser levada à prática. Nesse nível, ele se torna uma escolha, pois é possível decidir se se permitirá ou não que ele guie as ações.</p>
+
+<blockquote>
+  <p>“O amor não é uma compreensão <strong>sobre</strong> o outro,<br>
+  mas uma compreensão <strong>pelo</strong> outro.”<br>
+  — zYn</p>
+</blockquote>
+
+<h2><strong>Amar o próximo como a si mesmo?</strong></h2>
+
+<p>O amor ao próximo se manifesta em atitudes como o perdão, a renúncia, a paciência, a fidelidade, a compaixão, o cuidado e a misericórdia. Todas essas ações partem de uma compreensão cada vez maior — e essa compreensão é a justificativa de atitudes que são contraintuitivas à natureza humana.</p>
+
+<p>Amar o próximo não significa assumir responsabilidade pelo outro, mas pelas próprias ações em relação a ele. Nessa condição, sabe-se quando uma ação é necessária ao mesmo tempo em que nasce o desejo de agir, pois há um entendimento real do que significa estar ali.</p>
+
+<p>Rejeitam-se as más ações, não as pessoas. O amor ao próximo não tem a ver com mudar pessoas, mas com permitir que cada um crie a si próprio, sem que se neguem a verdade ou a realidade.</p>
+
+<p>Pois o amor não coloca ninguém acima de Deus nem acima da racionalidade de suas ações.</p>
+
+<p>Ainda assim, não amar alguém exatamente do jeito como é não impede que se ame aquilo que pode se tornar.</p>
+
+<h2><strong>Conclusão</strong></h2>
+
+<p>Nem mesmo com as melhores intenções você mudará o mundo diretamente.</p>
+
+<p>Mude a si mesmo, e aquilo que tiver de mudar ao seu redor mudará por consequência.</p>
+
+<p>Seja o espelho de si mesmo para si mesmo.</p>
+
+<p>E, se alguém quiser refletir, precisará ter o próprio espelho.</p>
+
+<p>Nem sempre aquilo que é bom agradará a todos, pois mesmo quando o bem se propõe apenas a ser aquilo que é, nós o atrelamos a algum retorno positivo — e não apenas ao dado que a realidade nos oferece para distinguir o que é bom do que é ruim.</p>
+
+<p>Porém, o entendimento do próprio ato nos permite amar aquilo que verdadeiramente é bom, e isso passa a ser suficiente, mesmo quando isso nos custa tudo.</p>
+
+<p>Você não deve buscar a verdade pensando em se tornar a verdade um dia. Não deve tentar se tornar a essência daquilo que busca; deve, sim, buscar o que é eterno. Caso contrário, toda a sua busca terá sido apenas temporária, e então restarão apenas perdas. Portanto, busque o que é eterno, pois, como me foi dito:</p>
+
+<blockquote>
+  <p>“Pedi, e vos será dado; buscai, e achareis; batei, e a porta vos será aberta.<br>
+  Pois todo o que pede recebe; o que busca encontra; e, a quem bate, a porta será aberta.”<br>
+  <em>(Mateus 7:7–8)</em></p>
+</blockquote>
+
+<p>Porque Deus não te ama por quem você é;</p>
+
+<p>Deus te ama por quem Ele é.</p>
+
+<p>— <strong>zYn</strong></p>
+
+<hr>
+
+<h1 id="chapter10" class="chapter-title"><strong>Capítulo 10 — Quem era você?</strong></h1>
+
+<p>Uma das minhas características mais fortes — e que acredito ser comum a toda criança — era a capacidade de viver o hoje como se fosse, de fato, o hoje.</p>
+
+<p>Estar presente no presente.</p>
+
+<p>Nenhuma parte do meu agora era ocupada pelo passado ou pelo futuro. Tudo o que existia, existia ali. Inteiro.</p>
+
+<p>Era algo natural. Involuntário.</p>
+
+<p>Hoje, porém, tudo parece invertido. Vivo a manhã como se fosse tarde, a tarde como se fosse noite, e a noite como se fosse manhã.</p>
+
+<p>Quase nunca estou, de fato, onde estou. Só consigo retornar ao fluxo quando estou entregue a algo. E, para mim, é aqui que a vida realmente começa: quando descobrimos para que viemos nos entregar.</p>
+
+<blockquote>
+  <p>“Pois quem quiser salvar a sua vida a perderá; mas quem perder a sua vida por minha causa, este a salvará.”<br>
+  — Lucas 9:24</p>
+</blockquote>
+
+<p>Em que estamos colocando tudo de nós? A quem estamos entregando tudo o que temos?</p>
+
+<p>Pois, se tudo o que fazemos for ainda arrastado pelo tempo, então não há colheita.</p>
+
+<p>Se todos já tiveram a oportunidade de sentir essa sensação no corpo um dia, essa empolgação que parece infinita e que precisa ser compartilhada, por que voltamos ao estado anterior?</p>
+
+<p>Por que aquilo que parecia tão vivo e tão verdadeiro acaba se tornando apenas uma lembrança?</p>
+
+<p>Pois bem, toda emoção tende a ser passageira, e talvez você pense que a única forma de continuar sentindo-a seja gravando na memória a experiência que nos causou aquela sensação.</p>
+
+<p>Porém, isso nos devolve ao estado do qual estamos tentando nos desprender: a ruminação sobre se conseguimos ou conseguiremos sentir aquilo novamente.</p>
+
+<p>E é aí que surge o anseio por algo que parece perdido.</p>
+
+<p>Alguns param de sorrir porque não ouvem mais boas piadas. Outros deixam de criar porque acreditam ter perdido a inspiração.</p>
+
+<p>E esquecemos que, muitas vezes, o fato de rir já nos aproxima da alegria, independentemente da piada; e que o fato de criar já nos aproxima da inspiração, independentemente do que façam os nossos ídolos.</p>
+
+<p>A grande questão talvez não seja o mundo lá fora, mas a forma como estamos respondendo à vida.</p>
+
+<p>Não escolhemos todas as circunstâncias da vida, mas escolhemos diariamente quem nos tornamos diante delas.</p>
+
+<p>E quanto mais tentamos recuperar uma sensação pela lembrança, mais nos afastamos da experiência presente.</p>
+
+<p>Então, do que exatamente estou falando?</p>
+
+<p>Estou falando de mantermos apenas a direção viva e parar de tentar copiar a intensidade.</p>
+
+<p>Estou falando de mais ritmo próprio e menos velocidade máxima.</p>
+
+<p>Estou falando de permitir que a experiência aconteça antes de tentar explicá-la.</p>
+
+<p>Estou falando de acreditarmos que aquilo que buscamos já nos foi dado no agora.</p>
+
+<p>Estou falando da fé.</p>
+
+<p>Creio que vejamos mais de olhos fechados do que de olhos abertos, pois, se de olhos abertos vemos o mundo, de olhos fechados veremos a nós mesmos.</p>
+
+<p>Talvez o erro esteja em acreditar que falta algo para que consigamos viver normalmente.</p>
+
+<p>É como se tivéssemos o tempo, mas quiséssemos a eternidade quando ela nos fosse agradável; tivéssemos o amor-próprio desde o nascimento, mas quiséssemos uma paixão intensa, pois não conseguimos suportar a própria presença.</p>
+
+<p>Talvez seja justamente essa busca que nos impeça de ver o que realmente é a vida.</p>
+
+<p>Se entupirmos os ouvidos de tantos detalhes, só teremos ruídos.</p>
+
+<p>Existe um chão debaixo de nossos pés, e é ele que nos sustenta, não a sola do sapato.</p>
+
+<p>Quando foi que esquecemos disso?</p>
+
+<p>Temos a vida inteira pela frente, e passamos grande parte do tempo pensando na morte enquanto ainda estamos vivos.</p>
+
+<p>Esse anseio nos arranca do presente, nos desconectando de quem somos e do que viemos fazer aqui.</p>
+
+<p>Percebo que estamos sempre querendo superar a realidade. Se todo trem tentasse sair dos trilhos, ninguém chegaria ao seu destino.</p>
+
+<p>Isso não é uma limitação, isso é um espelho.</p>
+
+<p>Imagine qual seria o tamanho da sua realidade se você estivesse completo.</p>
+
+<p>Imagine qual seria o seu tamanho se você ao menos soubesse quem é você.</p>
+
+<blockquote>
+  <p>“Queremos tudo, menos aquilo que já temos.”<br>
+  — <strong>zYn</strong></p>
+</blockquote>
+
+<hr>
+
+<h1 id="chapter11" class="chapter-title"><strong>Capítulo 11 — Padrões</strong></h1>
+
+<p>Qual será o próximo passo? Você não está cansado disso?</p>
+
+<p>Por acaso ainda se sente morto? Qual a diferença entre o que está vivo e o que está morto?</p>
+
+<p>Então, às vezes, eu vejo que sei bem onde estou e também sei onde você está. Não sei se deveria fazer alguma coisa em algum momento, mas eu nunca o faço. Então, por que isso importa?</p>
+
+<p>Também há coisas das quais não sinto nada, a não ser raiva. E isso é necessariamente melhor do que não sentir realmente nada?</p>
+
+<p>Pense bem: por onde sai toda a informação que entra em sua mente? Ela sai? Ainda vai usá-la?</p>
+
+<p>Quando foi a última vez que criou algo de fato? Quando foi que se permitiu ficar realmente sozinho ou entediado?</p>
+
+<p>Você não está feliz por não estar fazendo do jeito certo ou por estar certo demais?</p>
+
+<p>Consegue imaginar uma linha reta e nada além disso?</p>
+
+<p>Consegue, ao menos, não pensar em absolutamente nada?</p>
+
+<p>Estou sendo exigente?</p>
+
+<p>Bom, você não está no limite porque não se esforçou o suficiente. Na verdade, você está no limite porque se esforçou ao máximo para se desconectar da natureza humana.</p>
+
+<p>Você sabe que, às vezes, perde o controle do pensamento narrativo da sua mente e, sinceramente, é uma das poucas coisas sobre as quais você tem algum controle. Está enlouquecendo ou apenas girando no próprio eixo? O silêncio é ensurdecedor para você?</p>
+
+<p>A calma é entediante? Você realmente não faz mais ideia de como é estar vivo, não é?</p>
+
+<p>Na física existe uma área chamada dinâmica dos fluidos. Ela mostra que, quando forçamos demais a passagem de um fluido, ele chega ao seu destino de forma menos eficiente, pois o escoamento se quebra em espirais aleatórias. Isso é chamado de fluxo turbulento.</p>
+
+<p>Porém, quando permitimos que o próprio fluido siga o seu ritmo, ele desliza em camadas suaves e gasta o mínimo de energia para chegar ao seu destino. Isso é chamado de fluxo laminar.</p>
+
+<p>Você está prestando atenção? Já tentou guardar algo em sua mente sem pensar em como guardará a informação seguinte? Já tentou apenas ouvir o que está sendo dito sem pensar em nada e, posteriormente, dizer o que de fato entendeu?</p>
+
+<p>Esses são alguns padrões. Ainda vai usá-los?</p>
+
+<p>Como pode querer a felicidade se você está constantemente verificando a tristeza?</p>
+
+<p>Já tentou ser feliz de olhos fechados? Se não consegue mais sentir o sabor da comida, por que consegue sentir o sabor do passado?</p>
+
+<p>Como posso competir com alguém se já me sinto um fracasso antes mesmo de jogar?</p>
+
+<p>Tem tanta gente ao seu redor usando o excesso que parece que qualquer grão a menos é escassez da sua parte.</p>
+
+<p>Quando você levanta da cama, já sabe o que irá fazer? Se não, quem está levantando?</p>
+
+<p>Pretende cometer o seu erro favorito hoje ou deixará para a semana que vem?</p>
+
+<p>Por onde sai toda a informação que entra em sua mente?</p>
+
+<p>Reduzimos as tensões da mente quando paramos de colocar o corpo para confirmar os nossos próprios padrões. O que tem guiado os teus olhos?</p>
+
+<p>Você tem se apoiado naquilo que está por perto ou naquilo que realmente sustenta quem você é?</p>
+
+<blockquote>
+  <p>“Não se amoldem ao padrão deste mundo, mas transformem-se pela renovação da sua mente, para que sejam capazes de experimentar e comprovar a boa, agradável e perfeita vontade de Deus.”<br>
+  — Romanos 12:2</p>
+</blockquote>
+<hr>
+
+<h1 id="chapter12" class="chapter-title"><strong>Capítulo 12 — Sonhos</strong></h1>
+
+<p>Disseram-nos que era necessário acordar, e acordamos.</p>
+
+<p>Tudo isso parece tão falso. Para onde foram os gravetos? Aquele teto branco nos ajuda a limpar a mente, a nos reencontrar.</p>
+
+<p>Eu sou um sonhador. Eu crio mundos. Não quero colocar mais regras.</p>
+
+<p>Quem disse que devíamos parar de brincar, até mesmo com as coisas sérias?</p>
+
+<p>Consegue ver isso?</p>
+
+<p>Viver parece coisa de retardado, às vezes, mas todos os mundos que crio têm a mesma vibração, a mesma direção: o infinito. Uma música eterna. Bons graves e bons agudos. Sempre bons.</p>
+
+<p>Talvez isso não seja a minha imaginação. Talvez isso seja eu.</p>
+
+<p>E é por isso que eu o reconheço tão bem quando o vejo. Eu cresci, mas não parei de observar. Não parei de experimentar. Também não posso parar de brincar. Brincar de criar esses mundos, essas partes do eu.</p>
+
+<p>Essa música entra nos meus sonhos. Então eu acordo e a ouço. Parece que ela estava me chamando. Agora não estou mais sonhando.</p>
+
+<p>Precisamos voltar para a flexibilidade da criança. A dureza é o caminho dos mortos. Solte um pouco o próprio punho. Solte a própria garganta. Às vezes, nada do que tenta segurar nas mãos é realmente seu. Faça uma doação. Uma doação completa. Doe a si mesmo.</p>
+
+<p>Deixe aquilo que persegue ir embora. Eu já projetei o perfeccionismo em minha mente, e aquilo aconteceu na realidade, mas nunca foi o que eu queria.</p>
+
+<p>Não tem nada aí.</p>
+
+<p>Volte a sonhar. Volte a criar seus mundos.</p>
+
+<p>Não está com saudades de alguém que não conhece. Está com saudades de si mesmo. Então se dê um abraço.</p>
+
+<p>Sim, às vezes isso é decepcionante. Mas, se não fosse, então não seria a sua interpretação, não seria você, não seriam os seus valores. Abrace isso. Não a dor. Abrace a si mesmo.</p>
+
+<p>Essas versões do passado precisam morrer um dia. Não se apegue a elas.</p>
+
+<p>Não tem nada aí.</p>
+
+<p>Pare de pensar tanto naquilo que quer. Às vezes, você só precisa de um banho gelado e de mexer um pouco o corpo. Com bons graves e bons agudos. Sempre bons.</p>
+
+<p>Pare de olhar para fora esperando que alguém te salve. O que realmente importa já está entre vós.</p>
+
+<blockquote>
+  <p>“Nem dirão: 'Ei-lo aqui!' ou: 'Lá está!', porque o Reino de Deus está entre vós.”<br>
+  — Lucas 17:21</p>
+</blockquote>
+
+<p>Toda essa inspiração não morre quando aquilo que você pensa que vai te salvar vai embora. É você que está atrelando aquilo que vê e sente àquilo que acredita que precisa ou que aquilo é.</p>
+
+<p>Às vezes, as tuas mãos são os teus olhos. Às vezes, o teu instinto. Às vezes, o teu coração.</p>
+
+<p>Faça boa conduta dos teus olhos para que também haja boa conduta do teu coração.</p>
+
+<p>Perceba que você começou jogando o graveto fora, perdeu a sua espada e, agora, está jogando fora o próprio coração, perdendo o seu tesouro.</p>
+
+<p>Não deixou de proteger porque perdeu a força. Deixou de proteger porque já não sabe quem você é.</p>
+
+<p>Você não doou porque alguém precisava. Doou pelo desespero de ficar sozinho ou de não receber algo em troca.</p>
+
+<p>Perdeu a noção do próprio ritmo. Da própria direção.</p>
+
+<p>Dou-te uma dica: você não está nem acima, nem abaixo. Você está no meio.</p>
+
+<p>Saiba que foi no meio que encontrei sempre bons graves e bons agudos. Preciso aproveitar isso. Espero que encontre também.</p>
+
+<blockquote>
+  <p><em>How Do You Sleep at Night?</em><br>
+  — <strong>Teezo Touchdown</strong></p>
+</blockquote>
+
+
+<hr>
+
+<h1 id="chapter13" class="chapter-title">Capítulo 13 — Super Heróis.33</h1>
+
+<p>Ainda não estou nem perto, extremamente longe de voltar para o mundo real, eu penso.</p>
+
+<p>Posso melhorar minha relação com o tempo, mas ainda não domei aquilo que me causa desconforto. Quando percebo onde estão meus olhos, consigo calcular a dissonância interna entre quem eu sou e o que estou fazendo.</p>
+
+<p>Talvez a coisa mais natural de se fazer seja conduzir os olhos e, ao mesmo tempo, a coisa mais difícil de se administrar: quando se para e quando se começa...</p>
+
+<p>Estou emitindo ou absorvendo energia? Isso é meu mesmo? Onde estão minhas obras?</p>
+
+<p>Estamos constantemente tentando manifestar em nossos corpos aquilo que alguém sente na alma.</p>
+
+<p>Apagamos nossas lâmpadas esperando o reflexo daquilo que não nos pertence, não nos faz bem, mas é imediato.</p>
+
+<p>Não criamos o dia, mas lamentamos as noites, sempre procurando no inesperado aquilo que está além da nossa frente.</p>
+
+<p>Tenho medo de como isso acaba, então vou dar início ao que ainda não terminou e pode ser mudado.</p>
+
+<p>Antes de qualquer coisa, largo tudo o que tenho em minhas mãos e busco o que está em algum lugar escuro quando fecho os meus olhos.</p>
+
+<p>Peço perdão a mim mesmo, devolvo-me meu tempo e minha alma, volto a construir meus dias e termino minha história.</p>
+
+<p>Não consigo compactar toda a minha vida numa única interpretação.</p>
+
+<p>A sensação de que existe algo lá atrás sobrepõe-se à velha sensação de que existia algo aqui na frente, algo que eu precisava acessar naquele exato instante.</p>
+
+<p>Parece-me uma simples lei matemática: onde há muito anseio, também haverá muito desinteresse. Energia demais que faz o passado brilhar, mas não ilumina o presente.</p>
+
+<p>Éramos super-heróis, mas agora esperamos que a capa voe por nós, esperando que ela nos salve em nosso lugar.</p>
+
+
+<hr>
+
+<h1 id="chapter14" class="chapter-title">Capítulo 14 — Ondas</h1>
+
+<p>Não se conforma com o tempo em que está? Sente que o mesmo ano que ficou no passado se repete no ano presente? As mesmas sensações, um círculo... Talvez você já tenha entendido que isso é uma onda em loop. Você sente quando ela pode estar chegando e escolhe como agir.</p>
+
+<p>Em uma parte da onda, ela fará seu coração bater mais rápido. Em outra, fará tudo parecer muito bom e intenso. Em outra, você se encontrará perdido, sem direção, sendo levado pela onda de volta ao círculo.</p>
+
+<p>Nela, você encontrou coisas boas, coisas ruins e aprendizados. Tudo dependerá de em que parte da onda você está presente.</p>
+
+<p>Essas ondas são tão grandes que algumas delas não são seguras de surfar. Você pode se perder nelas e talvez não consiga retornar da mesma forma.</p>
+
+<p>Mas tenho eu a certeza de que, na ausência de tudo, manifesto algo em algum lugar. Libero uma descarga elétrica, uma frequência, uma onda. E posso navegar sem medo, pois quebrei o círculo da identidade.</p>
+
+<p>Se você não sabe o que fazer, então não faça nada.</p>
+
+<p>Quando foi que a incerteza deixou de ser uma resposta? Ela apenas não é uma resposta precisa, mas talvez seja a mais eficiente para a situação atual.</p>
+
+<p>Tendo já tentado quase tudo, sente-se e não faça nada. E aí, então, terá feito realmente tudo. O que lhe restará será apenas o tempo no qual está contido — e ele lhe trará aquilo que você ainda não consegue imaginar.</p>
+
+<blockquote>
+  <p>“Ainda não é chegado o meu tempo, mas o vosso tempo sempre está pronto.”</p>
+  <p>— João 7:6</p>
+</blockquote>
+
+<p>Não passe muito tempo fora do corpo, esteja presente consigo, não se deixe sozinho nem pratique sua ausência. Às vezes, nossa preocupação estica a mente entre um passado eufórico e um futuro almejado. Isso faz com que algo se destroce no meio, bem onde está o seu corpo, seu templo, seu "presente" no aqui e no agora.</p>
+
+<p>O tempo do ansioso sempre está pronto. Onde está o seu?</p>
+
+<p>Esquecemos do ser humano e apegamo-nos apenas ao "ser", deixamos de lado o espaço-tempo e a forma como nós nos movemos dentro dele. Tudo isso é muito importante; não perca isso.</p>
+
+<p>Passamos o tempo sem ocupar o espaço, ocupamos o espaço sem aproveitar o tempo. Tudo o que queremos parece estar em um espaço-tempo distante. Se esse é o seu caso, mova-se, encontre-o em algum canto estreito do seu quarto, em alguma direção, talvez para cima, bem aí no seu teto branco; faça-lhe companhia.</p>
+
+<p>Tendo ele lhe dado o espaço e o tempo, dê-lhe a atenção, que também lhe foi dada para exercer sobre aquilo que desejas.</p>
+
+<p>Seja o seu sim, sim, e o seu não, não. Esteja em sincronia com esta frequência, diga e faça, como se criasse enquanto fala, e então, abracadabra.</p>
+
+<blockquote>
+  <p>"Tudo pertence aos coiotes."</p>
+  <p>— Rei sem Teto</p>
+</blockquote>
+
+
+          
+
+</div>
+
+    </div>
+    <script src="script.js"></script>
 </body>
 </html>
