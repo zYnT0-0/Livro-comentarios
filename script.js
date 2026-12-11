@@ -317,7 +317,7 @@ auth.onAuthStateChanged(async user => {
         }
 
         currentLoggedInUserName = nick; // Armazena o nome do usuário logado
-        userInfo.innerHTML = `👤 Logado como: <strong>${nick}</strong>`;
+        userInfo.innerHTML = `👤 Logado como: <strong>${escapeHtml(nick)}</strong>`;
         onlineRef.child(user.uid).set(true);
         onlineRef.child(user.uid).onDisconnect().remove();
 
@@ -413,8 +413,8 @@ commentsRef.on("value", async snapshot => {
                 const originalMessageSnippet = originalComment.message.substring(0, 80) + (originalComment.message.length > 80 ? '...' : '');
                 replyToHtml = `
                     <div class="comment-reply-block">
-                        <span class="reply-block-author">${originalComment.name}</span>
-                        <span class="reply-block-message">${originalMessageSnippet}</span>
+                        <span class="reply-block-author">${escapeHtml(originalComment.name)}</span>
+                        <span class="reply-block-message">${escapeHtml(originalMessageSnippet)}</span>
                     </div>
                 `;
             } else {
@@ -456,7 +456,7 @@ commentsRef.on("value", async snapshot => {
 
         div.innerHTML = `
             <div class="comment-header">
-                ${adminIconHtml} <span class="comment-author">${c.name}</span>
+                ${adminIconHtml} <span class="comment-author">${escapeHtml(c.name)}</span>
                 <span class="comment-timestamp">(${dataFormatada})</span>
                 ${!CHAPTER_ID && c.capituloTitulo ? `<span class="comment-chapter-tag">${escapeHtml(c.capituloTitulo)}</span>` : ""}
             </div>
@@ -567,8 +567,9 @@ function renderAllComments() {
 // Função para aplicar markdown (menções removidas)
 function renderMessage(text, authorUid, currentLoggedInUserUid) {
     if (!text) return "";
-    let html = marked.parse(text);
-    return html;
+    // Segurança: o texto do comentário é limpo antes de ir para a página (impede <script>, onerror=..., etc.)
+    if (!window.DOMPurify || !window.marked) return escapeHtml(text);
+    return DOMPurify.sanitize(marked.parse(text), { USE_PROFILES: { html: true } });
 }
 
 const mentionBox = document.getElementById("mention-suggestions");
